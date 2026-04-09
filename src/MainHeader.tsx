@@ -101,7 +101,7 @@ const MainHeader: React.FC<HeaderProps> = ({
 					</span>
 				</TooltipTrigger>
 				<TooltipContent
-					className="z-[9999] text-center max-w-[200px] "
+					className="z-[99999] text-center max-w-[200px] "
 					side="bottom"
 				>
 					<p>

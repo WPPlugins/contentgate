@@ -22,7 +22,7 @@ class ContentGate_Frontend {
 			'contentgate-style',
 			CONTENTGATE_PLUGIN_URL . 'assets/css/style.css',
 			array(),
-			'1.0.0'
+			CONTENTGATE_VERSION
 		);
 		wp_enqueue_style( 'contentgate-style' );
 	}
