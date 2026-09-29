@@ -30,16 +30,57 @@ class ContentGate_Frontend {
 	/**
 	 * Get all access rules with caching and recursion protection.
 	 *
+	 * Administrators skip every rule that does not name the administrator role,
+	 * so an editors-only rule never locks them out of their own content.
+	 *
 	 * @return array List of access rule posts.
 	 */
 	private function get_all_access_rules() {
-		return get_posts(
+		$rules = get_posts(
 			array(
 				'post_type'   => 'contentgate-rule',
 				'post_status' => 'publish',
 				'numberposts' => -1,
 			)
 		);
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return $rules;
+		}
+
+		return array_filter(
+			$rules,
+			function ( $rule_post ) {
+				$access_rule = json_decode( $rule_post->post_content, true );
+
+				return $this->names_administrator( $access_rule['logic_map'] ?? array() );
+			}
+		);
+	}
+
+	/**
+	 * Whether a logic map has a roles condition listing administrator, at any depth.
+	 *
+	 * @param array $logic_map Logic map or a single condition.
+	 *
+	 * @return bool
+	 */
+	private function names_administrator( $logic_map ) {
+		if ( ! is_array( $logic_map ) ) {
+			return false;
+		}
+
+		if ( isset( $logic_map['type'] ) && 'roles' === $logic_map['type'] ) {
+			return in_array( 'administrator', (array) ( $logic_map['value'] ?? array() ), true );
+		}
+
+		foreach ( (array) ( $logic_map['conditions'] ?? array() ) as $condition ) {
+			if ( $this->names_administrator( $condition ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**

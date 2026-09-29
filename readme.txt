@@ -4,7 +4,7 @@ Tags: content restriction, access control
 Requires at least: 5.5
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -140,6 +140,10 @@ SelectWoo is an open-source library maintained by the WooCommerce team:
 - Source: https://github.com/woocommerce/selectWoo
 
 == Changelog ==
+
+= 1.0.2 - 29-09-2026 =
+* Fix - Log In link in the restriction message now returns to the gated page after login.
+* Fix - Administrators are no longer locked out by rules that do not include the administrator role.
 
 = 1.0.1 - 06-04-2026 =
 * Fix - Hide unrelated admin notices

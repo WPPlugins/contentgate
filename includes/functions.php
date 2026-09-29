@@ -480,6 +480,8 @@ if ( ! function_exists( 'contentgate_apply_content_restriction' ) ) {
 
 if ( ! function_exists( 'contentgate_parse_smart_tags' ) ) {
 	function contentgate_parse_smart_tags( $content ) {
+		// Return to the gated URL after login; wp-login.php rejects off-site redirects.
+		$current_url = set_url_scheme( 'http://' . wp_unslash( $_SERVER['HTTP_HOST'] ?? '' ) . wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
 		$content = str_replace(
 			'{{sign_up}}',
@@ -495,7 +497,7 @@ if ( ! function_exists( 'contentgate_parse_smart_tags' ) ) {
 			'{{log_in}}',
 			sprintf(
 				'<a href="%s" class="contentgate-btn contentgate-login-link">%s</a>',
-				wp_login_url(),
+				esc_url( wp_login_url( $current_url ) ),
 				__( 'Log In', 'contentgate' )
 			),
 			$content

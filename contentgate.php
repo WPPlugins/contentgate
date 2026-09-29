@@ -3,7 +3,7 @@
  * Plugin Name:       ContentGate – Content Restriction & Access Control by Login Status & User Role
  * Plugin URI:        https://contentgate.net/
  * Description:       Restrict content access on your WordPress site based on user roles or login status. Protect posts, pages, or even your entire site with ease.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Requires at least: 5.5
  * Tested up to:      6.9
  * Requires PHP:      7.4
@@ -20,7 +20,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
-define( 'CONTENTGATE_VERSION', '1.0.1' );
+define( 'CONTENTGATE_VERSION', '1.0.2' );
 define( 'CONTENTGATE_PLUGIN_FILE', __FILE__ );
 define( 'CONTENTGATE_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CONTENTGATE_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
