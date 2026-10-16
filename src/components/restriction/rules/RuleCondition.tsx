@@ -9,7 +9,14 @@ import {
 	Rule,
 	ValueCondition,
 } from "../../../types";
-import { MoveDown, MoveRight, Plus, Trash2, X } from "lucide-react";
+import {
+	ChevronDown,
+	MoveDown,
+	MoveRight,
+	Plus,
+	Trash2,
+	X,
+} from "lucide-react";
 import { __ } from "@wordpress/i18n";
 import ConditionFieldDropdown from "../dropdowns/ConditionFieldDropdown";
 import ConditionRow from "./ConditionRow";
@@ -17,6 +24,8 @@ import AccessControlSection from "./AccessControlSection";
 import AdvancedLogicGates from "./AdvancedLogicGates";
 import { Button } from "../../ui/Button";
 import { updateConditionOpenStatus } from "../../../api/restriction.api";
+import { isProAccess } from "../../../utils/localized-data";
+import DropdownMenu from "../dropdowns/DropdownMenu";
 
 type Props = {
 	group: LogicGroup;
@@ -34,6 +43,11 @@ const getConditionType = (conditionType: string) => {
 	const typeMap: Record<string, string> = {
 		roles: "multiselect",
 		user_state: "checkbox",
+		capabilities: "multiselect",
+		user_registered_date: "date",
+		access_period: "period",
+		email_domain: "text",
+		post_count: "number",
 	};
 	return typeMap[conditionType] || "text";
 };
@@ -186,13 +200,11 @@ const RuleCondition = ({
 			if (cond.type === "group") {
 				return cond.group;
 			} else {
-				let conditionValue: string | string[] | null =
-					cond.conditionValue;
-				conditionValue = Array.isArray(conditionValue)
-					? conditionValue
-					: conditionValue
-						? [conditionValue]
-						: [];
+				let conditionValue:
+					| string
+					| string[]
+					| Record<string, any>
+					| null = cond.conditionValue;
 				if (cond.value === "user_state") {
 					conditionValue = Array.isArray(conditionValue)
 						? conditionValue[0] || ""
@@ -232,8 +244,6 @@ const RuleCondition = ({
 
 	useEffect(() => {
 		if (_CONTENTGATE_DASHBOARD_.conditionOpen && rule.is_default) {
-			console.log(_CONTENTGATE_DASHBOARD_.conditionOpen);
-			console.log(rule.is_default);
 			setIsConditionOpen(true);
 			updateConditionOpenStatus();
 		}
@@ -241,12 +251,6 @@ const RuleCondition = ({
 
 	return (
 		<>
-			{isAdvancedLogicEnabled && (
-				<AdvancedLogicGates
-					logicGate={logicGate}
-					onLogicGateChange={setLogicGate}
-				/>
-			)}
 			<div className="flex gap-2 items-center xl:items-start flex-col xl:flex-row">
 				<div className="max-w-full xl:max-w-[480px] xl1:max-w-[560px] w-full">
 					{conditions.length > 0 && (
@@ -275,13 +279,64 @@ const RuleCondition = ({
 															1
 																? "contentgate-single-condition"
 																: ""
-														} uppercase border rounded-[4px] px-3 py-0 h-6 content-center absolute top-[-40px] left-[-39px] bg-white font-medium`}
+														} uppercase border rounded-[4px] py-0 h-6 content-center absolute top-[-40px] left-[-39px] bg-white font-medium`}
 													>
-														<div
-															className={`contentgate-condition-logic-gate-button contentgate-sub-logic-group-rule-${logicGate}`}
-														>
-															{logicGate}
-														</div>
+														{isAdvancedLogicEnabled ? (
+															<DropdownMenu
+																trigger={
+																	<button
+																		type="button"
+																		className="text-sm flex items-center gap-[4px] focus:outline-none px-3"
+																	>
+																		<span className="contentgate-dropdown-button-text">
+																			{
+																				logicGate
+																			}
+																		</span>
+																		<span>
+																			<ChevronDown
+																				size={
+																					14
+																				}
+																			/>
+																		</span>
+																	</button>
+																}
+																options={[
+																	{
+																		value: "AND",
+																		label: __(
+																			"AND",
+																			"contentgate",
+																		),
+																	},
+																	{
+																		value: "OR",
+																		label: __(
+																			"OR",
+																			"contentgate",
+																		),
+																	},
+																]}
+																grouped={false}
+																onSelect={(
+																	option,
+																) =>
+																	setLogicGate(
+																		option.value,
+																	)
+																}
+																selectedValue={
+																	logicGate
+																}
+																align="start"
+															/>
+														) : (
+															__(
+																"AND",
+																"contentgate",
+															)
+														)}
 													</div>
 												)}
 												<div className="py-4 rounded flex-1">
@@ -347,13 +402,64 @@ const RuleCondition = ({
 															1
 																? "contentgate-single-condition"
 																: ""
-														} uppercase border rounded-[4px] px-3 py-0 h-6 content-center absolute top-[-40px] left-[-39px] bg-white font-medium`}
+														} uppercase border rounded-[4px] py-0 h-6 content-center absolute top-[-40px] left-[-39px] bg-white font-medium`}
 													>
-														<div
-															className={`contentgate-condition-logic-gate-button contentgate-sub-logic-group-rule-${logicGate}`}
-														>
-															{logicGate}
-														</div>
+														{isAdvancedLogicEnabled ? (
+															<DropdownMenu
+																trigger={
+																	<button
+																		type="button"
+																		className="text-sm flex items-center gap-[4px] focus:outline-none px-3"
+																	>
+																		<span className="contentgate-dropdown-button-text">
+																			{
+																				logicGate
+																			}
+																		</span>
+																		<span>
+																			<ChevronDown
+																				size={
+																					14
+																				}
+																			/>
+																		</span>
+																	</button>
+																}
+																options={[
+																	{
+																		value: "AND",
+																		label: __(
+																			"AND",
+																			"contentgate",
+																		),
+																	},
+																	{
+																		value: "OR",
+																		label: __(
+																			"OR",
+																			"contentgate",
+																		),
+																	},
+																]}
+																grouped={false}
+																onSelect={(
+																	option,
+																) =>
+																	setLogicGate(
+																		option.value,
+																	)
+																}
+																selectedValue={
+																	logicGate
+																}
+																align="start"
+															/>
+														) : (
+															__(
+																"AND",
+																"contentgate",
+															)
+														)}
 													</div>
 												)}
 												<ConditionRow
@@ -386,39 +492,33 @@ const RuleCondition = ({
 									}
 								})}
 							</div>
-							{conditions.length > 0 && (
-								<div className="flex item-center gap-6">
-									<ConditionFieldDropdown
-										trigger={
-											<button className="bg-[#F5F6FE] text-primary text-sm flex items-center gap-2 rounded-md px-3 py-1.5 hover:bg-[#F5F6FE]/80 focus:outline-none disabled:opacity-50 disabled:pointer-events-none">
-												<Plus size={14} />
-												<span className="font-semibold">
-													{__(
-														"Condition",
-														"contentgate",
-													)}
-												</span>
-											</button>
-										}
-										onSelect={handleAfterConditionSelection}
-										existingConditions={conditions}
-									/>
-
-									{isAdvancedLogicEnabled && (
-										<Button
-											type="button"
-											onClick={handleAddGroup}
-											className="bg-secondary text-gray-600 px-3 py-1.5 text-sm"
-										>
+							<div className="flex item-center gap-6">
+								<ConditionFieldDropdown
+									trigger={
+										<button className="bg-[#F5F6FE] text-primary text-sm flex items-center gap-2 rounded-md px-3 py-1.5 hover:bg-[#F5F6FE]/80 focus:outline-none disabled:opacity-50 disabled:pointer-events-none">
 											<Plus size={14} />
 											<span className="font-semibold">
-												{__("Group", "contentgate")}
+												{__("Condition", "contentgate")}
 											</span>
-										</Button>
-									)}
-								</div>
-							)}
+										</button>
+									}
+									onSelect={handleAfterConditionSelection}
+									existingConditions={conditions}
+								/>
 
+								{isAdvancedLogicEnabled && (
+									<Button
+										type="button"
+										onClick={handleAddGroup}
+										className="bg-secondary text-gray-600 px-3 py-1.5 text-sm"
+									>
+										<Plus size={14} />
+										<span className="font-semibold">
+											{__("Group", "contentgate")}
+										</span>
+									</Button>
+								)}
+							</div>
 							{rule && rule?.is_global && (
 								<div className="contentgate-condition-wrapper contentgate-global-migration-notice">
 									<p className="contentgate-notice-wrap">
@@ -465,7 +565,9 @@ const RuleCondition = ({
 			</div>
 
 			{conditions.length === 0 && (
-				<div className="flex item-center gap-6">
+				<div
+					className={`flex item-center gap-6 ${isNested ? "border rounded-md p-6" : ""}`}
+				>
 					<ConditionFieldDropdown
 						trigger={
 							<button className="bg-secondary text-primary text-sm flex items-center gap-2 rounded-md px-3 py-1.5 hover:bg-secondary/80 focus:outline-none disabled:opacity-50 disabled:pointer-events-none">

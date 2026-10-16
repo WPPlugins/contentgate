@@ -6,6 +6,7 @@ import {
 import { __ } from "@wordpress/i18n";
 import CheckboxRadioInput from "./CheckboxRadioInput";
 import { ConditionType } from "../../../types";
+import { DateRangeInput, PeriodInput } from "../../../ProComponents";
 
 type Props = {
 	type: string;
@@ -16,6 +17,7 @@ type Props = {
 	uniqueId: string;
 	placeholder?: string;
 	existingConditions: ConditionType[];
+	disabled: boolean;
 };
 
 const ConditionValueInput = ({
@@ -27,6 +29,7 @@ const ConditionValueInput = ({
 	uniqueId,
 	placeholder,
 	existingConditions,
+	disabled = false,
 }: Props) => {
 	const cgData = getContentGateLocalizedData();
 
@@ -183,6 +186,13 @@ const ConditionValueInput = ({
 					},
 				];
 
+			case "capabilities":
+				const capabilities = getContentGateData("wp_capabilities", {});
+				return Object.entries(capabilities).map(([id, label]) => ({
+					value: id,
+					label: label || id,
+				}));
+
 			default:
 				return [];
 		}
@@ -270,12 +280,40 @@ const ConditionValueInput = ({
 				</select>
 			);
 
+		case "date":
+			if (field === "user_registered_date") {
+				return DateRangeInput ? (
+					<DateRangeInput
+						value={inputValue}
+						onChange={handleChange}
+						disabled={disabled}
+					/>
+				) : null;
+			}
+			return (
+				<input
+					type="date"
+					className="components-text-control__input contentgate-condition-value-input contentgate-condition-value-date"
+					value={inputValue}
+					onChange={(e) => handleChange(e.target.value)}
+				/>
+			);
+
+		case "period":
+			return PeriodInput ? (
+				<PeriodInput
+					value={inputValue}
+					onChange={handleChange}
+					disabled={disabled}
+				/>
+			) : null;
+
 		case "text":
 		default:
 			return (
 				<input
 					type="text"
-					className="components-text-control__input contentgate-condition-value-input contentgate-condition-value-text"
+					className="contentgate-condition-value-input contentgate-condition-value-text  !min-h-[38px] border !border-border focus:!shadow-none focus:!outline-none focus:!border-primary w-full"
 					value={inputValue}
 					onChange={(e) => handleChange(e.target.value)}
 					placeholder={

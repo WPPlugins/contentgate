@@ -229,6 +229,15 @@ class ContentGate_Admin {
 		 */
 		$action_type_options = apply_filters( 'contentgate_action_type_options', $action_type_options );
 
+		/**
+		 * Filter the upgrade link shown on locked Pro options in the free version.
+		 *
+		 * @since 1.0.3
+		 *
+		 * @param string $upgrade_url Pricing page URL.
+		 */
+		$upgrade_url = apply_filters( 'contentgate_upgrade_url', 'https://contentgate.net/pricing/?utm_source=contentgate-free&utm_medium=locked-option&utm_campaign=upgrade-to-pro' );
+
 		$localized_data = array(
 			'_nonce'                     => wp_create_nonce( 'contentgate_manage_content_access_rule' ),
 			'ajax_url'                   => admin_url( 'admin-ajax.php' ),
@@ -255,7 +264,9 @@ class ContentGate_Admin {
 				'all_content_types_added' => __( 'All content types have been added', 'contentgate' ),
 			),
 			'is_pro'                     => defined( 'CONTENTGATE_PRO_ACTIVE' ) && CONTENTGATE_PRO_ACTIVE,
-			'smart_tags'                 => $this->get_smart_tags(),
+			'upgrade_url'                => esc_url_raw( $upgrade_url ),
+			'smart_tags'                 => contentgate_get_smart_tags(),
+			'usage_tracking'             => ContentGate_SDK::is_tracking_enabled(),
 		);
 
 		/**
@@ -268,13 +279,6 @@ class ContentGate_Admin {
 			'contentgate-admin',
 			'contentgate_localized_data',
 			$localized_data
-		);
-	}
-
-	public function get_smart_tags() {
-		return array(
-			'{{sign_up}}' => __( 'Sign Up', 'contentgate' ),
-			'{{log_in}}'  => __( 'Log In', 'contentgate' ),
 		);
 	}
 }

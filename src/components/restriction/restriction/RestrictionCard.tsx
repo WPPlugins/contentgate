@@ -1,9 +1,13 @@
 import React, { useState } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, GripVertical } from "lucide-react";
+import { __ } from "@wordpress/i18n";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../../ui/Tooltip";
 import RestrictionHeader from "./RestrictionHeader";
 import { Rule } from "../../../types";
 import RuleTabContent from "../rules/RuleTabContent";
-import SettingsTabContent from "../settings/SettingsTabContent";
+import { isProAccess } from "../../../utils/localized-data";
+import { SettingsTabContent } from "../../../ProComponents";
+import LockedRuleSettings from "../pro-preview/LockedRuleSettings";
 
 type Props = {
 	id: string | number;
@@ -38,7 +42,7 @@ const RestrictionCard = ({
 			}
 		>
 			<div
-				className="flex items-center justify-between cursor-pointer select-none pl-[30px] pr-6 py-[18px]"
+				className={`flex items-center justify-between cursor-pointer select-none ${isProAccess() ? "pl-[30px]" : "pl-1"} pr-6 py-[18px]`}
 				onClick={(e) => {
 					const tag = (e.target as HTMLElement).tagName.toLowerCase();
 					if (
@@ -51,6 +55,37 @@ const RestrictionCard = ({
 					setOpen((prev) => !prev);
 				}}
 			>
+				{/* Free shows Pro's drag handle, locked: rule order is a Pro feature. */}
+				{!isProAccess() && (
+					<Tooltip>
+						<TooltipTrigger asChild>
+							<span
+								aria-disabled="true"
+								className="contentgate-no-toggle contentgate-locked-drag-handle flex items-center justify-center w-[26px] flex-shrink-0 cursor-not-allowed"
+							>
+								<GripVertical
+									size={18}
+									className="text-gray-300"
+									aria-hidden="true"
+								/>
+								<span className="sr-only">
+									{__(
+										"Reorder rules (Pro feature)",
+										"contentgate",
+									)}
+								</span>
+							</span>
+						</TooltipTrigger>
+						<TooltipContent className="z-[9999]" side="top">
+							<p>
+								{__(
+									"Drag to reorder rules with ContentGate Pro",
+									"contentgate",
+								)}
+							</p>
+						</TooltipContent>
+					</Tooltip>
+				)}
 				<RestrictionHeader
 					tab={tab}
 					setTab={setTab}
@@ -79,15 +114,20 @@ const RestrictionCard = ({
 							isToggling={isToggling}
 						/>
 					)}
-					{tab === "settings" && (
-						<SettingsTabContent
-							rule={rule}
-							onRuleUpdate={handleRuleUpdate}
-							onGoBack={() => setTab("rule")}
-							isToggling={isToggling}
-							onSavingChange={setIsSaving}
-						/>
+					{tab === "settings" && !isProAccess() && (
+						<LockedRuleSettings />
 					)}
+					{tab === "settings" &&
+						isProAccess() &&
+						(SettingsTabContent ? (
+							<SettingsTabContent
+								rule={rule}
+								onRuleUpdate={handleRuleUpdate}
+								onGoBack={() => setTab("rule")}
+								isToggling={isToggling}
+								onSavingChange={setIsSaving}
+							/>
+						) : null)}
 				</div>
 			)}
 		</div>

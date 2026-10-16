@@ -1,6 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
+import { __, sprintf } from "@wordpress/i18n";
 import { ConditionType, ValueCondition } from "../../../types";
 import { getConditionOptions } from "../../../utils/condition-options";
+import {
+	getLockedGroupLabel,
+	getLockedProConditionOptions,
+	requestLicense,
+} from "../../../utils/locked-pro-options";
 import ConditionValueInput from "../inputs/ConditionValueInput";
 
 type Props = {
@@ -20,6 +26,11 @@ const ConditionRow = ({ condition, onUpdate, existingConditions }: Props) => {
 		(opt) => opt.value === condition.value,
 	);
 	const operatorLabel = selectedOption?.operator_label || operator;
+
+	// Without Pro access, Pro conditions can't be picked; the rule's own saved condition stays usable.
+	const lockedValues = getLockedProConditionOptions()
+		.map((option) => option.value)
+		.filter((locked) => locked !== condition.value);
 	const placeholder = selectedOption?.placeholder || "";
 
 	useEffect(() => {
@@ -52,6 +63,10 @@ const ConditionRow = ({ condition, onUpdate, existingConditions }: Props) => {
 
 	const handleFieldChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
 		const selectedValue = e.target.value;
+		if (lockedValues.includes(selectedValue)) {
+			requestLicense();
+			return;
+		}
 		const allOptions = getConditionOptions();
 		const selectedOption = allOptions.find(
 			(opt) => opt.value === selectedValue,
@@ -77,6 +92,7 @@ const ConditionRow = ({ condition, onUpdate, existingConditions }: Props) => {
 			onUpdate(updatedCondition);
 		}
 	};
+
 	return (
 		<div className="contentgate-condition-row flex items-start flex-1">
 			<div className="contentgate-condition-only flex items-start flex-1">
@@ -88,11 +104,25 @@ const ConditionRow = ({ condition, onUpdate, existingConditions }: Props) => {
 							value={condition.value || ""}
 							onChange={handleFieldChange}
 						>
-							{getConditionOptions().map((option) => (
-								<option key={option.value} value={option.value}>
-									{option.label}
-								</option>
-							))}
+							{getConditionOptions().map((option) => {
+								const locked = lockedValues.includes(option.value);
+								return (
+									<option
+										key={option.value}
+										value={option.value}
+										disabled={locked}
+									>
+										{locked
+											? sprintf(
+													/* translators: 1: condition name, 2: "Requires license" or "More in Pro" */
+													__("%1$s (%2$s)", "contentgate"),
+													option.label,
+													getLockedGroupLabel(),
+												)
+											: option.label}
+									</option>
+								);
+							})}
 						</select>
 					</div>
 					<div className="contentgate-condition-operator mt-[10px]">
@@ -108,6 +138,7 @@ const ConditionRow = ({ condition, onUpdate, existingConditions }: Props) => {
 							uniqueId={condition.id}
 							placeholder={placeholder}
 							existingConditions={existingConditions}
+							disabled={false}
 						/>
 					</div>
 				</div>

@@ -1,7 +1,7 @@
 import React from "react";
 import WholeSiteDisplay from "./WholeSiteDisplay";
-import TaxonomyInput from "./TaxonomyInput";
 import MultiselectInput from "./MultiselectInput";
+import { CustomURIInput, TaxonomyInput } from "../../../ProComponents";
 
 type Props = {
 	contentType: string;
@@ -15,7 +15,15 @@ const ContentValueInput = ({ contentType, value, onChange }: Props) => {
 	}
 
 	if (contentType === "taxonomy") {
-		return <TaxonomyInput value={value} onChange={onChange} />;
+		return TaxonomyInput ? (
+			<TaxonomyInput value={value} onChange={onChange} />
+		) : null;
+	}
+
+	if (contentType === "custom_uri") {
+		return CustomURIInput ? (
+			<CustomURIInput value={value} onChange={onChange} />
+		) : null;
 	}
 
 	return (

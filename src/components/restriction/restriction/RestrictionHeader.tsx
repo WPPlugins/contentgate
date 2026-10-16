@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import {
 	Copy,
 	CopyPlus,
+	Crown,
 	EllipsisVertical,
 	LoaderCircle,
 	Pencil,
@@ -15,8 +16,6 @@ import { Switch } from "../../ui/Switch";
 import { __ } from "@wordpress/i18n";
 import { Rule } from "../../../types";
 import { toggleRuleStatus } from "../../../api/restriction.api";
-import { toast } from "sonner";
-import { on } from "node:cluster";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -27,6 +26,10 @@ import {
 import DeleteRuleDialog from "./DeleteRuleDialog";
 import DuplicateRuleDialog from "./DuplicateRuleDialog";
 import { isProAccess } from "../../../utils/localized-data";
+import {
+	isProUnlicensed,
+	requestLicense,
+} from "../../../utils/locked-pro-options";
 import { successToast } from "../ToastNotice";
 
 type Props = {
@@ -248,30 +251,36 @@ const RestrictionHeader = ({
 				</span>
 			</div>
 			<div className="flex gap-2 items-center">
-				{isProAccess() && (
-					<div className="bg-[#F3F4F6] p-2 rounded contentgate-no-toggle">
-						<Button
-							size="sm"
-							className={`${tab === "rule" ? "bg-white text-primary rounded" : "bg-transparent text-[#646970]"} border-none font-medium text-[13px] leading-6`}
-							onClick={(e) => {
-								e.stopPropagation();
-								setTab("rule");
-							}}
-						>
-							Rule
-						</Button>
-						<Button
-							size="sm"
-							className={`${tab === "settings" ? "bg-white text-primary rounded" : "bg-transparent text-[#646970]"} border-none font-semibold text-[13px] leading-6`}
-							onClick={(e) => {
-								e.stopPropagation();
-								setTab("settings");
-							}}
-						>
-							Settings
-						</Button>
-					</div>
-				)}
+				{/* Shown in free too: its Settings tab previews Pro's options, locked. */}
+				<div className="bg-[#F3F4F6] p-2 rounded contentgate-no-toggle">
+					<Button
+						size="sm"
+						className={`${tab === "rule" ? "bg-white text-primary rounded" : "bg-transparent text-[#646970]"} border-none font-medium text-[13px] leading-6`}
+						onClick={(e) => {
+							e.stopPropagation();
+							setTab("rule");
+						}}
+					>
+						{__("Rule", "contentgate")}
+					</Button>
+					<Button
+						size="sm"
+						className={`${tab === "settings" ? "bg-white text-primary rounded" : "bg-transparent text-[#646970]"} border-none font-semibold text-[13px] leading-6`}
+						onClick={(e) => {
+							e.stopPropagation();
+							setTab("settings");
+						}}
+					>
+						{__("Settings", "contentgate")}
+						{!isProAccess() && (
+							<Crown
+								size={12}
+								className="text-[#ff8c39]"
+								aria-label={__("Pro feature", "contentgate")}
+							/>
+						)}
+					</Button>
+				</div>
 				<DropdownMenu
 					open={menuOpen}
 					onOpenChange={setMenuOpen}
@@ -305,6 +314,33 @@ const RestrictionHeader = ({
 								<CopyPlus />
 								<span className=" flex-1 text-left">
 									{__("Duplicate", "contentgate")}
+								</span>
+							</DropdownMenuItem>
+						)}
+						{!isProAccess() && (
+							<DropdownMenuItem
+								aria-disabled="true"
+								className="contentgate-no-toggle contentgate-locked-duplicate px-[10px] py-2 rounded-[4px] gap-2 text-[#9CA3AF] font-medium cursor-default"
+								onSelect={(event) => {
+									// Unlicensed Pro asks for the license; free does nothing.
+									if (isProUnlicensed()) {
+										requestLicense();
+										return;
+									}
+									event.preventDefault();
+								}}
+							>
+								<CopyPlus />
+								<span className=" flex-1 text-left">
+									{__("Duplicate", "contentgate")}
+								</span>
+								<Crown
+									size={12}
+									className="text-[#ff8c39]"
+									aria-hidden="true"
+								/>
+								<span className="sr-only">
+									{__("(Pro feature)", "contentgate")}
 								</span>
 							</DropdownMenuItem>
 						)}

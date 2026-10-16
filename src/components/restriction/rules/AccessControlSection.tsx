@@ -115,18 +115,15 @@ const AccessControlSection = ({
 
 	const getAccessControlOptions = () => {
 		return [
-			...(isProAccess()
-				? [
-						{
-							value: "restrict",
-							label: __("Restrict", "contentgate"),
-						},
-					]
-				: []),
+			{
+				value: "restrict",
+				label: __("Restrict", "contentgate"),
+			},
 			{ value: "access", label: __("Access", "contentgate") },
 		].map((option) => ({
 			...option,
-			disabled: !isProAccess() && option.value === "restrict",
+			// Restrict is a Pro feature: free users see it locked.
+			locked: !isProAccess() && option.value === "restrict",
 		}));
 	};
 	return (
@@ -138,32 +135,26 @@ const AccessControlSection = ({
 				className="contentgate-condition-value-input-wrapper px-6 py-5 w-full text-sm leading-6"
 				ref={conditionValueInputWrapperRef}
 			>
-				{isProAccess() ? (
-					<DropdownMenu
-						trigger={
-							<button
-								type="button"
-								className="contentgate-access-control-button contentgate-condition-value-input contentgate-dropdown-button-text contentgate-access-control-dropdown-wrapper text-sm flex items-center gap-[10px] focus:outline-none"
-							>
-								<span className="contentgate-dropdown-button-text">
-									{getSelectedOption()?.label ||
-										getAccessControlLabel()}
-								</span>
-								<span>
-									<ChevronDown size={14} />
-								</span>
-							</button>
-						}
-						options={getAccessControlOptions()}
-						grouped={false}
-						onSelect={handleAccessControlChange}
-						selectedValue={accessControl}
-					/>
-				) : (
-					<span className="text-success-500 ">
-						{__("Access", "contentgate")}
-					</span>
-				)}
+				<DropdownMenu
+					trigger={
+						<button
+							type="button"
+							className="contentgate-access-control-button contentgate-condition-value-input contentgate-dropdown-button-text contentgate-access-control-dropdown-wrapper text-sm flex items-center gap-[10px] focus:outline-none"
+						>
+							<span className="contentgate-dropdown-button-text">
+								{getSelectedOption()?.label ||
+									getAccessControlLabel()}
+							</span>
+							<span>
+								<ChevronDown size={14} />
+							</span>
+						</button>
+					}
+					options={getAccessControlOptions()}
+					grouped={false}
+					onSelect={handleAccessControlChange}
+					selectedValue={accessControl}
+				/>
 			</div>
 
 			<div className="flex flex-col pl-6 pb-6 pr-[14px] pt-5 w-full gap-6">
@@ -184,7 +175,8 @@ const AccessControlSection = ({
 											.replace(/_/g, " ")
 											.replace(/\b\w/g, (char: string) =>
 												char.toUpperCase(),
-											)}
+											)
+											.replace(/\bUri\b/g, "URI")}
 										:
 									</span>
 									<div className="flex gap-4 flex-1 items-center !w-full md:w-auto">

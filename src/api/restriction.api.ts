@@ -113,6 +113,7 @@ export const deleteRule = (
 
 export const saveGeneralSettings = (
 	message: string,
+	usageTracking: boolean,
 ): Promise<{ success: boolean; message: string }> => {
 	return apiFetch<{ success: boolean; message: string }>({
 		path: urls.saveGeneralSettings,
@@ -122,6 +123,7 @@ export const saveGeneralSettings = (
 		},
 		data: {
 			message,
+			usage_tracking: usageTracking,
 		},
 	});
 };

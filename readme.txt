@@ -4,7 +4,7 @@ Tags: content restriction, access control
 Requires at least: 5.5
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -74,11 +74,41 @@ Content visibility updates automatically based on your rules.
 Create and manage your content restriction rules without complexity:
 
 - Add, update, or delete rules anytime
-- Supports up to 3 active rules (unlimited in Pro)
 - Clean interface focused on quick setup
 - No coding or technical setup required
 
 Designed to keep content restriction simple while giving you just enough control for common use cases.
+
+## ContentGate Pro
+
+Need more control? [ContentGate Pro](https://contentgate.net/pricing/?utm_source=wporg&utm_medium=readme&utm_campaign=upgrade-to-pro) adds:
+
+**More conditions**
+
+- **User Registered Date**: before, after or between dates
+- **Registration Period**: how long ago a user signed up
+- **Email Domain**: for example, only `@yourcompany.com` addresses
+- **Min. Public Posts**: users who have published a set number of posts
+- **Capabilities**: any WordPress capability, not just roles
+
+**More actions**
+
+- **Restrict**: block the users who match a rule, as well as allowing them
+- **Redirect** to any URL, or to a page on your site
+- **Custom restriction message** for each rule, with smart tags
+- **Blur Content + CTA**: show a teaser of the content under a blurred overlay with your call-to-action, plus site-wide CTA defaults
+
+**More content to protect**
+
+- Post types, taxonomies, menu items and custom URIs
+- Parts of a page, with the **Content Restriction** block
+
+**Advanced rule management**
+
+- AND/OR groups of conditions
+- Drag and drop to set the order rules are checked in
+
+[Get ContentGate Pro](https://contentgate.net/pricing/?utm_source=wporg&utm_medium=readme&utm_campaign=upgrade-to-pro)
 
 ## What You Can Do with ContentGate
 
@@ -139,7 +169,36 @@ SelectWoo is bundled with the plugin and runs locally on the user's browser. No 
 SelectWoo is an open-source library maintained by the WooCommerce team:
 - Source: https://github.com/woocommerce/selectWoo
 
+3. ThemeGrill
+
+This plugin connects to ThemeGrill's API (api.themegrill.com) in two cases:
+- Usage data, only if you turn on Settings → General → Usage Data (off by default). About once a day it sends your site address, WordPress version and language, active theme and plugins, and how many rules you use and which features they rely on. No post content or visitor data is sent.
+- Deactivation feedback, only if you choose a reason in the form shown when you deactivate the plugin. It sends the reason, any comment you type, the plugin version, your site address and how long the plugin was active.
+
+This service is provided by ThemeGrill:
+- Terms of Service: https://themegrill.com/terms-and-conditions/
+- Privacy Policy: https://themegrill.com/privacy-policy/
+
+4. Formbricks
+
+If Usage Data is turned on, ContentGate admin screens may show a short feedback survey, loaded from Formbricks (app.formbricks.com). Formbricks receives the plugin version, whether Pro is active and how many days the plugin has been installed, plus any answers you give.
+
+This service is provided by Formbricks:
+- Terms of Service: https://formbricks.com/terms
+- Privacy Policy: https://formbricks.com/privacy
+
 == Changelog ==
+
+= 1.0.3 - 16-10-2026 =
+* Feature - Pro features are now shown in the rule editor and settings, locked, with an Upgrade to Pro link.
+* Feature - New Usage Data setting (off by default) to share usage data with ThemeGrill and see an occasional feedback survey.
+* Feature - Optional feedback form when deactivating the plugin, and a one-click rollback to the previous version.
+* Tweak - The plugin description now explains what ContentGate Pro adds.
+* Tweak - Creating a rule through the REST API now also returns its rule_id.
+* Fix - PHP warnings when ContentGate Pro is activated while ContentGate is active.
+* Fix - Some labels shared with Pro used the wrong text domain and could not be translated.
+* Fix - Condition and content menus no longer open behind the header on short screens.
+* Fix - WooCommerce products and the Shop page restricted with per-post settings no longer cause a fatal error, and now show the restriction message on classic themes.
 
 = 1.0.2 - 29-09-2026 =
 * Fix - Log In link in the restriction message now returns to the gated page after login.

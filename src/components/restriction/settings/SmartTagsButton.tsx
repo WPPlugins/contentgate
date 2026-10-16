@@ -6,13 +6,16 @@ import DropdownMenu from "../dropdowns/DropdownMenu";
 type Props = {
 	editorId: string;
 	onTagInsert: (tag: string) => void;
+	smartTags?: Record<string, string>;
 };
 
-const SmartTagsButton = ({ editorId, onTagInsert }: Props) => {
-	const smartTagsList: Record<string, string> = getContentGateData(
+const SmartTagsButton = ({ editorId, onTagInsert, smartTags }: Props) => {
+	const fallbackTags: Record<string, string> = getContentGateData(
 		"smart_tags",
 		{},
 	);
+
+	const smartTagsList = smartTags ?? fallbackTags;
 
 	const handleTagSelect = (option: { value: string; label: string }) => {
 		if (onTagInsert) {

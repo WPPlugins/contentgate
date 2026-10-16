@@ -6,12 +6,14 @@ import {
 	TabsTrigger,
 } from "../components/ui/Tabs";
 import { __ } from "@wordpress/i18n";
-import { LayoutDashboard, Menu, X } from "lucide-react";
+import { Blend, Crown, LayoutDashboard, Menu, X } from "lucide-react";
 import GeneralSettings from "../components/restriction/global-settings/GeneralSettings";
+import AdvancedSettings from "../components/restriction/global-settings/AdvancedSettings";
 import { Button } from "../components/ui/Button";
 import { saveGeneralSettings } from "../api/restriction.api";
 import { toast } from "sonner";
-import { getContentGateData } from "../utils/localized-data";
+import { getContentGateData, isProAccess } from "../utils/localized-data";
+import LockedCtaBlurSettings from "../components/restriction/pro-preview/LockedCtaBlurSettings";
 import { Toaster } from "../components/ui/Sonner";
 import { successToast } from "../components/restriction/ToastNotice";
 
@@ -19,11 +21,14 @@ const GlobalSettings = () => {
 	const [isSaving, setIsSaving] = useState<Record<string, boolean>>({});
 	const defaultMessage = getContentGateData("restriction_global_message", "");
 	const [message, setMessage] = useState(defaultMessage || "");
+	const [usageTracking, setUsageTracking] = useState<boolean>(
+		Boolean(getContentGateData("usage_tracking", false)),
+	);
 	const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
 	const handleSaveGeneralSettings = async () => {
 		try {
-			const response = await saveGeneralSettings(message);
+			const response = await saveGeneralSettings(message, usageTracking);
 			if (response.success) {
 				successToast(
 					__("Success!", "contentgate"),
@@ -58,7 +63,27 @@ const GlobalSettings = () => {
 				/>
 			),
 			handleSave: handleSaveGeneralSettings,
+			// A second box under the restriction settings; both are saved by Save Changes.
+			after: (
+				<AdvancedSettings
+					usageTracking={usageTracking}
+					setUsageTracking={setUsageTracking}
+				/>
+			),
 		},
+		// Free shows Pro's CTA Blur tab with its form locked.
+		...(!isProAccess()
+			? [
+					{
+						label: __("CTA Blur", "contentgate"),
+						value: "cta_blur",
+						icon: Blend,
+						component: <LockedCtaBlurSettings />,
+						handleSave: undefined,
+						locked: true,
+					},
+				]
+			: []),
 	];
 
 	const handleSaveClick = async (
@@ -130,6 +155,13 @@ const GlobalSettings = () => {
 							>
 								<Icon className="!w-5 !h-5" />
 								{item.label}
+								{"locked" in item && (
+									<Crown
+										size={14}
+										className="text-[#ff8c39] ml-auto"
+										aria-label={__("Pro feature", "contentgate")}
+									/>
+								)}
 							</TabsTrigger>
 						);
 					})}
@@ -155,18 +187,28 @@ const GlobalSettings = () => {
 						<div className="mx-6 my-[30px] bg-white p-5 rounded-lg border border-border flex gap-6 flex-col">
 							{item.component}
 						</div>
-						<Button
-							type="button"
-							className="rounded-[4px] px-3 mx-6"
-							onClick={() =>
-								handleSaveClick(item.value, item.handleSave)
-							}
-							disabled={isSaving[item.value]}
-						>
-							{isSaving[item.value]
-								? __("Saving...", "contentgate")
-								: __("Save Changes", "contentgate")}
-						</Button>
+						{"after" in item && item.after && (
+							<div className="mx-6 my-[30px] bg-white p-5 rounded-lg border border-border flex gap-6 flex-col">
+								{item.after}
+							</div>
+						)}
+						{item.handleSave && (
+							<Button
+								type="button"
+								className="rounded-[4px] px-3 mx-6"
+								onClick={() =>
+									handleSaveClick(
+										item.value,
+										item.handleSave as () => Promise<void>,
+									)
+								}
+								disabled={isSaving[item.value]}
+							>
+								{isSaving[item.value]
+									? __("Saving...", "contentgate")
+									: __("Save Changes", "contentgate")}
+							</Button>
+						)}
 					</TabsContent>
 				))}
 			</Tabs>

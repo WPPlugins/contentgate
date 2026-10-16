@@ -8,13 +8,15 @@ import {
 import { __, sprintf } from "@wordpress/i18n";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Button } from "./components/ui/Button";
-import { Menu, X } from "lucide-react";
+import { ArrowUpRight, Crown, Menu, X } from "lucide-react";
 import {
 	Tooltip,
 	TooltipContent,
 	TooltipTrigger,
 } from "./components/ui/Tooltip";
 import { _CONTENTGATE_DASHBOARD_, ContentGateDashboardType } from "./types";
+import { isProAccess } from "./utils/localized-data";
+import { getUpgradeUrl, isProUnlicensed } from "./utils/locked-pro-options";
 
 type NavItem = {
 	label: string;
@@ -42,7 +44,7 @@ const MainHeader: React.FC<HeaderProps> = ({
 
 	return (
 		<header
-			className="bg-white px-6 flex items-center justify-between gap-6 h-[60px] z-50 fixed top-[32px] right-0 border-b border-border"
+			className="contentgate-main-header bg-white px-6 flex items-center justify-between gap-6 h-[60px] z-50 fixed top-[32px] right-0 border-b border-border"
 			style={{ zIndex: 99999 }}
 		>
 			<div className="flex items-center gap-5 h-full">
@@ -94,27 +96,53 @@ const MainHeader: React.FC<HeaderProps> = ({
 				</div>
 			</div>
 
-			<Tooltip>
-				<TooltipTrigger>
-					<span className="border border-border text-[#8F8F8F] bg-[#F3F3F3] rounded-[4px] px-2 py-[4px] text-xs font-medium">
-						v{version}
-					</span>
-				</TooltipTrigger>
-				<TooltipContent
-					className="z-[99999] text-center max-w-[200px] "
-					side="bottom"
-				>
-					<p>
-						{sprintf(
-							__(
-								"You are currently using ContentGate v%s",
+			<div className="flex items-center gap-3">
+				{/* Free only: unlicensed Pro asks for the license from its locks, banner and License tab. */}
+				{!isProAccess() && !isProUnlicensed() && (
+					<a
+						href={getUpgradeUrl()}
+						target="_blank"
+						rel="noopener noreferrer"
+						className="contentgate-upgrade-to-pro-link hidden sm:flex items-center gap-2 rounded-[4px] border border-[#FED7AA] bg-[#FFFBF5] px-3 py-[5px] text-[13px] font-medium text-[#4B5563] no-underline hover:bg-[#FFF3E6] hover:text-primary focus:outline-none focus:shadow-none"
+					>
+						<Crown
+							size={14}
+							className="text-[#ff8c39]"
+							aria-hidden="true"
+						/>
+						{__("Upgrade to Pro", "contentgate")}
+						<ArrowUpRight size={14} aria-hidden="true" />
+						<span className="sr-only">
+							{__(
+								"(opens the pricing page in a new tab)",
 								"contentgate",
-							),
-							version,
-						)}
-					</p>
-				</TooltipContent>
-			</Tooltip>
+							)}
+						</span>
+					</a>
+				)}
+
+				<Tooltip>
+					<TooltipTrigger>
+						<span className="border border-border text-[#8F8F8F] bg-[#F3F3F3] rounded-[4px] px-2 py-[4px] text-xs font-medium">
+							v{version}
+						</span>
+					</TooltipTrigger>
+					<TooltipContent
+						className="z-[99999] text-center max-w-[200px] "
+						side="bottom"
+					>
+						<p>
+							{sprintf(
+								__(
+									"You are currently using ContentGate v%s",
+									"contentgate",
+								),
+								version,
+							)}
+						</p>
+					</TooltipContent>
+				</Tooltip>
+			</div>
 
 			<div
 				className={`fixed top-[45px] left-0 h-full w-64 bg-white shadow-xl z-50 transform transition-transform duration-300 ease-in-out ${

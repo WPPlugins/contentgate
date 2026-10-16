@@ -1,7 +1,15 @@
 import React from "react";
 import { __ } from "@wordpress/i18n";
 import { getConditionOptions } from "../../../utils/condition-options";
-import { ConditionOption, ConditionType } from "../../../types";
+import {
+	getLockedGroupLabel,
+	getLockedProConditionOptions,
+} from "../../../utils/locked-pro-options";
+import {
+	ConditionDropdownGroup,
+	ConditionOption,
+	ConditionType,
+} from "../../../types";
 import DropdownMenu from "./DropdownMenu";
 
 type Props = {
@@ -69,13 +77,28 @@ const ConditionFieldDropdown = ({
 					)),
 		);
 	};
+	// Without Pro access (free, or Pro without a valid license) the Pro conditions are locked, never selectable.
+	const lockedOptions = getLockedProConditionOptions();
+	const lockedValues = lockedOptions.map((option) => option.value);
+	const availableOptions = conditionOptions.filter(
+		(option: ConditionOption) => !lockedValues.includes(option.value),
+	);
+
 	// Map options with disabled state
-	const allOptions = conditionOptions.map((option: ConditionOption) => ({
+	const allOptions = availableOptions.map((option: ConditionOption) => ({
 		...option,
 		disabled: isLoginStatusExists(option.value),
 	}));
 
-	const options = groupOptions(allOptions);
+	const options: ConditionDropdownGroup[] = groupOptions(allOptions);
+
+	if (lockedOptions.length > 0) {
+		options.push({
+			group: getLockedGroupLabel(),
+			options: lockedOptions,
+			isPro: true,
+		});
+	}
 
 	return (
 		<DropdownMenu

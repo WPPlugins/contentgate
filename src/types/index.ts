@@ -29,6 +29,7 @@ declare global {
 		tinymce?: {
 			get: (editorId: string) => TinyMCEEditor | null;
 		};
+		flatpickr?: any;
 	}
 }
 
@@ -120,6 +121,7 @@ export type ConditionOption = {
 	operator_label?: string;
 	placeholder?: string;
 	disabled?: boolean;
+	locked?: boolean;
 };
 
 export type GroupCondition = {
@@ -135,7 +137,7 @@ export type ValueCondition = {
 	label: string;
 	inputType: string;
 	operator: string;
-	conditionValue: string | string[];
+	conditionValue: string | string[] | Record<string, any>;
 };
 
 export type ConditionType = GroupCondition | ValueCondition;
@@ -143,4 +145,5 @@ export type ConditionType = GroupCondition | ValueCondition;
 export type ConditionDropdownGroup = {
 	group: string;
 	options: ConditionOption[];
+	isPro?: boolean;
 };

@@ -2,16 +2,16 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: ContentGate – Content Restriction & Access Control by Login Status & User Role 1.0.2\n"
+"Project-Id-Version: ContentGate – Content Restriction & Access Control by Login Status & User Role 1.0.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/contentgate\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-04-06T06:39:32+00:00\n"
+"POT-Creation-Date: 2026-10-15T10:40:19+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.11.0\n"
+"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: contentgate\n"
 
 #. Plugin Name of the plugin
@@ -39,40 +39,41 @@ msgstr ""
 msgid "https://themegrill.com/"
 msgstr ""
 
-#: contentgate.php:114
+#: contentgate.php:129
 #: includes/admin/class-contentgate-admin.php:219
 #: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:251
-#: build/admin.js:1
+#: build/admin.js:2
 msgid "Show Message"
 msgstr ""
 
-#: contentgate.php:131
+#: contentgate.php:146
 #: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:235
 #: build/admin.js:1
+#: build/admin.js:2
 msgid "Untitled Rule"
 msgstr ""
 
 #: includes/admin/class-contentgate-admin.php:72
 #: includes/admin/class-contentgate-admin.php:73
-#: build/admin.js:1
+#: build/admin.js:2
 msgid "ContentGate"
 msgstr ""
 
 #: includes/admin/class-contentgate-admin.php:167
-#: includes/admin/class-contentgate-admin.php:252
-#: build/admin.js:1
+#: includes/admin/class-contentgate-admin.php:261
+#: build/admin.js:2
 msgid "Whole Site"
 msgstr ""
 
 #: includes/admin/class-contentgate-admin.php:171
-#: includes/admin/class-contentgate-admin.php:248
-#: build/admin.js:1
+#: includes/admin/class-contentgate-admin.php:257
+#: build/admin.js:2
 msgid "Pages"
 msgstr ""
 
 #: includes/admin/class-contentgate-admin.php:175
-#: includes/admin/class-contentgate-admin.php:249
-#: build/admin.js:1
+#: includes/admin/class-contentgate-admin.php:258
+#: build/admin.js:2
 msgid "Posts"
 msgstr ""
 
@@ -90,38 +91,28 @@ msgstr ""
 msgid "Roles"
 msgstr ""
 
-#: includes/admin/class-contentgate-admin.php:250
-#: build/admin.js:1
+#: includes/admin/class-contentgate-admin.php:259
+#: build/admin.js:2
 msgid "Post Types"
 msgstr ""
 
-#: includes/admin/class-contentgate-admin.php:251
-#: build/admin.js:1
+#: includes/admin/class-contentgate-admin.php:260
+#: build/admin.js:2
 msgid "Taxonomy"
 msgstr ""
 
-#: includes/admin/class-contentgate-admin.php:253
+#: includes/admin/class-contentgate-admin.php:262
 #: build/admin.js:1
 msgid "Logged In"
 msgstr ""
 
-#: includes/admin/class-contentgate-admin.php:254
+#: includes/admin/class-contentgate-admin.php:263
 #: build/admin.js:1
 msgid "Logged Out"
 msgstr ""
 
-#: includes/admin/class-contentgate-admin.php:255
+#: includes/admin/class-contentgate-admin.php:264
 msgid "All content types have been added"
-msgstr ""
-
-#: includes/admin/class-contentgate-admin.php:276
-#: includes/functions.php:490
-msgid "Sign Up"
-msgstr ""
-
-#: includes/admin/class-contentgate-admin.php:277
-#: includes/functions.php:499
-msgid "Log In"
 msgstr ""
 
 #: includes/class-contentgate-post-types.php:51
@@ -181,91 +172,103 @@ msgstr ""
 msgid "Parent content access rule"
 msgstr ""
 
-#: includes/frontend/class-contentgate-frontend.php:604
-#: includes/frontend/class-contentgate-frontend.php:718
+#: includes/frontend/class-contentgate-frontend.php:645
+#: includes/frontend/class-contentgate-frontend.php:754
 msgid "This content is restricted!"
 msgstr ""
 
-#: includes/functions.php:400
+#: includes/functions.php:374
 msgid "Access Restricted"
 msgstr ""
 
-#: includes/functions.php:401
-#: includes/functions.php:512
-#: includes/functions.php:518
+#: includes/functions.php:375
+#: includes/functions.php:497
+#: includes/functions.php:503
 msgid "This content is restricted."
 msgstr ""
 
-#: includes/functions.php:467
+#: includes/functions.php:450
 msgid "ContentGate: Cannot redirect to same page. The target page was selected as redirection target for content restriction."
 msgstr ""
 
-#: includes/functions.php:511
-#: includes/functions.php:517
+#: includes/functions.php:475
+#: includes/functions.php:532
+msgid "Sign Up"
+msgstr ""
+
+#: includes/functions.php:484
+#: includes/functions.php:533
+msgid "Log In"
+msgstr ""
+
+#: includes/functions.php:496
+#: includes/functions.php:502
 msgid "Access Required"
 msgstr ""
 
-#: includes/functions.php:513
+#: includes/functions.php:498
 msgid "Sign up to unlock access, or log in if you already have an account."
 msgstr ""
 
-#: includes/functions.php:519
+#: includes/functions.php:504
 msgid "Please log in to continue."
 msgstr ""
 
-#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:316
+#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:318
 msgid "Successfully created an Access Rule."
 msgstr ""
 
-#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:332
+#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:334
 msgid "Sorry! There was an unexpected error while creating the Content Access Rule."
 msgstr ""
 
-#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:356
-#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:415
-#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:482
-#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:616
-#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:696
+#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:358
+#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:417
+#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:484
+#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:618
+#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:698
 msgid "Invalid rule ID."
 msgstr ""
 
 #. translators: %s: enabled or disabled status of the access rule
-#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:447
+#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:449
+#, php-format
 msgid "Successfully %s the Access Rule."
 msgstr ""
 
-#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:457
-#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:544
-#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:591
+#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:459
+#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:546
+#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:593
 msgid "Sorry! There was an unexpected error while saving the Content Access Rule."
 msgstr ""
 
-#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:528
-#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:583
+#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:530
+#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:585
 msgid "Successfully saved the Access Rule."
 msgstr ""
 
-#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:648
+#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:650
 msgid "Rule duplicated successfully."
 msgstr ""
 
-#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:656
+#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:658
 msgid "Sorry! There was an unexpected error while duplicating the rule."
 msgstr ""
 
-#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:712
+#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:714
 msgid "Rule deleted successfully."
 msgstr ""
 
-#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:720
+#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:722
 msgid "Sorry! There was an unexpected error while deleting the rule."
 msgstr ""
 
-#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:743
+#: includes/RestApi/controllers/version1/class-contentgate-content-access-rules.php:750
 msgid "Settings saved successfully."
 msgstr ""
 
 #: build/admin.js:1
+#: build/admin.js:2
 msgid "Success!"
 msgstr ""
 
@@ -278,6 +281,7 @@ msgid "Failed to create rule"
 msgstr ""
 
 #: build/admin.js:1
+#: build/admin.js:2
 msgid "An error occurred"
 msgstr ""
 
@@ -287,6 +291,47 @@ msgstr ""
 
 #: build/admin.js:1
 msgid "Add New"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Requires license"
+msgstr ""
+
+#: build/admin.js:1
+msgid "More in Pro"
+msgstr ""
+
+#: build/admin.js:1
+msgid "(opens the license dialog)"
+msgstr ""
+
+#: build/admin.js:1
+#: build/admin.js:2
+msgid "(opens the pricing page in a new tab)"
+msgstr ""
+
+#: build/admin.js:1
+msgid "User Registered Date"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Registration Period"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Email Domain"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Min. Public Posts"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Capabilities"
+msgstr ""
+
+#: build/admin.js:1
+msgid "(Pro feature)"
 msgstr ""
 
 #: build/admin.js:1
@@ -314,6 +359,7 @@ msgid "Rule deleted successfully"
 msgstr ""
 
 #: build/admin.js:1
+#: build/admin.js:2
 msgid "Error!"
 msgstr ""
 
@@ -370,23 +416,24 @@ msgid "Failed to update rule status"
 msgstr ""
 
 #: build/admin.js:1
+msgid "Rule"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Settings"
+msgstr ""
+
+#: build/admin.js:1
+#: build/admin.js:2
+msgid "Pro feature"
+msgstr ""
+
+#: build/admin.js:1
 msgid "More options"
 msgstr ""
 
 #: build/admin.js:1
 msgid "Trash"
-msgstr ""
-
-#: build/admin.js:1
-msgid "Rule saved successfully"
-msgstr ""
-
-#: build/admin.js:1
-msgid "Failed to save rule"
-msgstr ""
-
-#: build/admin.js:1
-msgid "An error occurred while saving"
 msgstr ""
 
 #: build/admin.js:1
@@ -397,198 +444,301 @@ msgstr ""
 msgid "Enter value"
 msgstr ""
 
-#: build/admin.js:1
-msgid "No terms available"
+#. translators: 1: condition name, 2: "Requires license" or "More in Pro"
+#: build/admin.js:2
+#, js-format
+msgid "%1$s (%2$s)"
 msgstr ""
 
-#: build/admin.js:1
-msgid "Select Taxonomy"
-msgstr ""
-
-#: build/admin.js:1
+#: build/admin.js:2
 msgid "No options available"
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
+msgid "Post Type"
+msgstr ""
+
+#: build/admin.js:2
+msgid "Menu Items"
+msgstr ""
+
+#: build/admin.js:2
+msgid "Custom URI"
+msgstr ""
+
+#: build/admin.js:2
 msgid "Restrict"
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
 msgid "Access"
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
 msgid "THEN"
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
 msgid "Includes"
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
 msgid "Remove"
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
 msgid "Content"
 msgstr ""
 
-#: build/admin.js:1
-msgid "Add Logic:"
-msgstr ""
-
-#: build/admin.js:1
-msgid "AND"
-msgstr ""
-
-#: build/admin.js:1
-msgid "OR"
-msgstr ""
-
-#: build/admin.js:1
+#: build/admin.js:2
 msgid "IF"
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
+msgid "AND"
+msgstr ""
+
+#: build/admin.js:2
+msgid "OR"
+msgstr ""
+
+#: build/admin.js:2
 msgid "Condition"
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
 msgid "Group"
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
 msgid " For partial content restriction with the above condition, use the "
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
 msgid "— Content Restriction block instead"
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
 msgid "No group data to save"
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
+msgid "Rule saved successfully"
+msgstr ""
+
+#: build/admin.js:2
+msgid "Failed to save rule"
+msgstr ""
+
+#: build/admin.js:2
+msgid "An error occurred while saving"
+msgstr ""
+
+#: build/admin.js:2
 msgid "Saving..."
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
 msgid "Save"
 msgstr ""
 
-#: build/admin.js:1
-msgid "Restriction Message"
+#: build/admin.js:2
+msgid "Activate License"
 msgstr ""
 
-#: build/admin.js:1
-msgid "Use global restriction message"
+#: build/admin.js:2
+msgid "Upgrade to Pro"
 msgstr ""
 
-#: build/admin.js:1
-msgid "Custom message"
+#: build/admin.js:2
+msgid "Rule settings are available in ContentGate Pro."
 msgstr ""
 
-#: build/admin.js:1
-msgid "Redirection URL"
+#: build/admin.js:2
+msgid "Activate your ContentGate Pro license to use rule settings."
 msgstr ""
 
-#: build/admin.js:1
-msgid "Enter a URL to redirect to..."
-msgstr ""
-
-#: build/admin.js:1
-msgid "Redirect to a local page"
-msgstr ""
-
-#: build/admin.js:1
-msgid "Select a page"
-msgstr ""
-
-#: build/admin.js:1
-msgid "Remove Advanced Logic First"
-msgstr ""
-
-#: build/admin.js:1
-msgid "You're currently using OR, or subgroups for this rule. Please remove these first, then you can disable Advanced Logic. When disabled, only AND will be used for multiple conditions"
-msgstr ""
-
-#: build/admin.js:1
-msgid "OK"
-msgstr ""
-
-#: build/admin.js:1
-msgid "Redirect"
-msgstr ""
-
-#: build/admin.js:1
-msgid "Redirect to a Local Page"
-msgstr ""
-
-#: build/admin.js:1
-msgid "Render Shortcode (Legacy)"
-msgstr ""
-
-#: build/admin.js:1
+#: build/admin.js:2
 msgid "Action"
 msgstr ""
 
-#: build/admin.js:1
-msgid "Action to perform for restricting the specified contents"
+#: build/admin.js:2
+msgid "Redirect"
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
+msgid "Redirect to a Local Page"
+msgstr ""
+
+#: build/admin.js:2
+msgid "Blur Content + CTA"
+msgstr ""
+
+#: build/admin.js:2
+msgid "Restriction Message"
+msgstr ""
+
+#: build/admin.js:2
+msgid "Use global restriction message"
+msgstr ""
+
+#: build/admin.js:2
+msgid "Custom message"
+msgstr ""
+
+#: build/admin.js:2
+msgid "Advanced Logic"
+msgstr ""
+
+#: build/admin.js:2
 msgid "Save Settings"
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
+msgid "Reorder rules (Pro feature)"
+msgstr ""
+
+#: build/admin.js:2
+msgid "Drag to reorder rules with ContentGate Pro"
+msgstr ""
+
+#: build/admin.js:2
+#, js-format
 msgid "You are currently using ContentGate v%s"
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
 msgid "Add Smart Tags"
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
 msgid "Restriction Settings"
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
 msgid "Global Restriction Message"
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
 msgid "Default message for all restricted content. This message will be shown to users when they do not have access to content."
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
+msgid "Advanced"
+msgstr ""
+
+#: build/admin.js:2
+msgid "Usage Data"
+msgstr ""
+
+#: build/admin.js:2
+msgid "Sent about once a day: your site address, WordPress version and language, active theme and plugins, and how many rules you use and which features they rely on. No post content or visitor data is collected."
+msgstr ""
+
+#: build/admin.js:2
+msgid "Help improve ContentGate by sharing usage data with ThemeGrill and seeing an occasional feedback survey. No post content or visitor data is collected."
+msgstr ""
+
+#: build/admin.js:2
+msgid "CTA Blur Settings"
+msgstr ""
+
+#: build/admin.js:2
+msgid "Blur restricted content behind a call-to-action with ContentGate Pro."
+msgstr ""
+
+#: build/admin.js:2
+msgid "Activate your ContentGate Pro license to use CTA Blur."
+msgstr ""
+
+#: build/admin.js:2
+msgid "Heading"
+msgstr ""
+
+#: build/admin.js:2
+msgid "e.g. Members only"
+msgstr ""
+
+#: build/admin.js:2
+msgid "Sub-text"
+msgstr ""
+
+#: build/admin.js:2
+msgid "e.g. Subscribe to read this article."
+msgstr ""
+
+#: build/admin.js:2
+msgid "Button Label"
+msgstr ""
+
+#: build/admin.js:2
+msgid "e.g. Subscribe now"
+msgstr ""
+
+#: build/admin.js:2
+msgid "Button URL"
+msgstr ""
+
+#: build/admin.js:2
+msgid "Secondary Button Label"
+msgstr ""
+
+#: build/admin.js:2
+msgid "Secondary Button URL"
+msgstr ""
+
+#: build/admin.js:2
+msgid "Overlay Style"
+msgstr ""
+
+#: build/admin.js:2
+msgid "Fade to white + card"
+msgstr ""
+
+#: build/admin.js:2
+msgid "Frosted glass full"
+msgstr ""
+
+#: build/admin.js:2
+msgid "Dark tint + card"
+msgstr ""
+
+#: build/admin.js:2
+msgid "Show teaser before restriction"
+msgstr ""
+
+#: build/admin.js:2
 msgid "Failed to load rules"
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
 msgid "An error occurred while loading rules"
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
 msgid "No content rules found"
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
 msgid "No Content Rules found."
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
 msgid "General"
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
 msgid "Settings saved successfully"
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
 msgid "Failed to save settings"
 msgstr ""
 
-#: build/admin.js:1
+#: build/admin.js:2
+msgid "CTA Blur"
+msgstr ""
+
+#: build/admin.js:2
 msgid "Save Changes"
 msgstr ""

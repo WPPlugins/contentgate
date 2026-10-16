@@ -741,11 +741,6 @@ class ContentGate_Frontend {
 	private function contentgate_apply_basic_restriction_template() {
 		global $post;
 
-		// Check if this is a product page.
-		if ( get_post_type() == 'product' ) {
-			$this->restrict_products();
-		}
-
 		// Get message
 		$restricted_message      = get_post_meta( $post->ID, 'contentgate_meta_content', true );
 		$override_global_message = get_post_meta( $post->ID, 'contentgate_meta_override_global_settings', true );
@@ -763,7 +758,12 @@ class ContentGate_Frontend {
 			$message = do_shortcode( $message );
 		}
 
-		$this->contentgate_apply_restriction_template_to_post( $post, $message );
+		$restriction_html = $this->contentgate_apply_restriction_template_to_post( $post, $message );
+
+		// Check if this is a product page.
+		if ( 'product' === get_post_type() ) {
+			$this->restrict_products( $restriction_html );
+		}
 	}
 
 	private function contentgate_apply_restriction_template_to_post( $post, $message ) {
@@ -819,26 +819,23 @@ class ContentGate_Frontend {
 			$post->post_content = $styled_content;
 			$this->disable_comments_for_post( $post->ID );
 		}
+
+		return $styled_content;
 	}
 
 	/**
 	 * Add and remove actions for WooCommerce pages and posts.
 	 *
+	 * @param string $restriction_html Restriction message markup to show in place of the product or shop contents.
 	 * @return void
 	 */
-	public function restrict_products() {
-
-		// Add restritction notice on products page.
-		add_action( 'woocommerce_after_single_product', array( $this, 'products_restriction_message' ), 10, 1 );
+	public function restrict_products( $restriction_html = '' ) {
 
 		// Remove all actions before shop contents.
 		remove_all_actions( 'woocommerce_archive_description' );
 		remove_all_actions( 'woocommerce_before_shop_loop' );
 		remove_all_actions( 'woocommerce_before_shop_loop_item_title' );
 		remove_all_actions( 'woocommerce_before_shop_loop_item' );
-
-		// Add restriction notice on shop page.
-		add_action( 'woocommerce_before_shop_loop', array( $this, 'products_restriction_message' ), 10, 1 );
 
 		// Remove all actions after shop contents.
 		remove_all_actions( 'woocommerce_shop_loop_item_title' );
@@ -849,6 +846,18 @@ class ContentGate_Frontend {
 		remove_all_actions( 'woocommerce_before_single_product_summary' );
 		remove_all_actions( 'woocommerce_single_product_summary' );
 		remove_all_actions( 'woocommerce_after_single_product_summary' );
+
+		// Block themes already show the message through the post content block.
+		if ( '' === $restriction_html || ( function_exists( 'wp_is_block_theme' ) && wp_is_block_theme() ) ) {
+			return;
+		}
+
+		// Classic product and shop templates render nothing once their hooks are cleared, so show the message there.
+		$print_message = function () use ( $restriction_html ) {
+			echo wp_kses_post( $restriction_html );
+		};
+		add_action( 'woocommerce_single_product_summary', $print_message );
+		add_action( 'woocommerce_before_shop_loop', $print_message );
 	}
 
 	/**

@@ -301,6 +301,8 @@ class ContentGate_Content_Access_Rules {
 
 			$response_data = array(
 				'success' => true,
+				// Same top-level key as update, toggle-status and duplicate; `rule.id` stays for existing callers.
+				'rule_id' => $rule_post->ID,
 				'rule'    => array(
 					'id'              => $rule_post->ID,
 					'title'           => $rule_post->post_title,
@@ -734,8 +736,13 @@ class ContentGate_Content_Access_Rules {
 	 *
 	 */
 	public static function save_general_settings( $request ) {
-		$message = isset( $request['message'] ) ? wp_kses_post( wp_unslash( $request['message'] ) ) : '';
-		update_option( 'contentgate_content_restriction_message', $message );
+		if ( isset( $request['message'] ) ) {
+			update_option( 'contentgate_content_restriction_message', wp_kses_post( wp_unslash( $request['message'] ) ) );
+		}
+
+		if ( isset( $request['usage_tracking'] ) ) {
+			ContentGate_SDK::set_tracking_enabled( rest_sanitize_boolean( $request['usage_tracking'] ) );
+		}
 
 		return new \WP_REST_Response(
 			array(

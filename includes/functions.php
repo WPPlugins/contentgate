@@ -22,7 +22,7 @@ if ( ! function_exists( 'contentgate_get_all_roles' ) ) {
 
 		$roles = array();
 		if ( ! isset( $wp_roles ) ) {
-			$wp_roles = new WP_Roles();
+			$wp_roles = new \WP_Roles();
 		}
 		$roles = $wp_roles->roles;
 
@@ -221,58 +221,17 @@ if ( ! function_exists( 'contentgate_is_target_post' ) ) {
 							}
 							break;
 
-						case 'post_types':
-							$post_type         = ( 'object' === gettype( $target_post ) && $target_post->post_type ) ? strval( $target_post->post_type ) : '';
-							$post_type         = ( is_singular( 'product' ) && is_array( $target_post ) ) ? $target_post[0]->post_type : $post_type;
-							$target_post_types = (array) $target['value'];
-
-							if ( in_array( $post_type, $target_post_types, true ) ) {
-								return true;
-							}
-							$products_page_id = intval( get_option( 'woocommerce_shop_page_id' ) );
-							if ( is_object( $target_post ) && (int) $products_page_id === $target_post->ID ) {
-								return true;
-							}
-
-							break;
-
-						case 'taxonomy':
-							if ( ! empty( $target['taxonomy'] ) && ! empty( $target['value'] ) ) {
-								$products_page_id = intval( get_option( 'woocommerce_shop_page_id' ) );
-								$post_taxonomies  = get_post_taxonomies( $target_post );
-								if ( is_numeric( $target_post ) && $target_post == $products_page_id ) {
-									return true;
-								}
-
-								if ( ! in_array( $target['taxonomy'], (array) $post_taxonomies ) ) {
-									return - 1;
-								}
-
-								/**
-								 * Filter to modify the post taxonomy status.
-								 *
-								 * @since xx.xx.xx
-								 */
-								$post_status = apply_filters( 'contentgate_post_taxonomy_status', '' );
-
-								if ( ! empty( $post_status ) && isset( $target_post->post_status ) && $target_post->post_status === $post_status ) {
-									return - 1;
-								}
-
-								$terms = get_the_terms( $target_post, $target['taxonomy'] );
-
-								if ( empty( $terms ) || is_\WP_Error( $terms ) ) {
-									return - 1;
-								}
-
-								foreach ( $terms as $term ) {
-									if ( in_array( $term->term_id, $target['value'] ) ) {
-										return true;
-									}
-								}
-							}
-							break;
 						default:
+							$result = apply_filters(
+								'contentgate_handle_pro_target_type',
+								null,
+								$target['type'],
+								$target_post,
+								$target
+							);
+							if ( null !== $result ) {
+								return (bool) $result;
+							}
 							break;
 					}
 				}
@@ -343,6 +302,20 @@ if ( ! function_exists( 'contentgate_is_allow_access' ) ) {
 						}
 						break;
 
+					default:
+						$result = apply_filters(
+							'contentgate_handle_pro_condition_access',
+							null,
+							$type,
+							$logic_map,
+							$target_post,
+							$user
+						);
+						if ( null !== $result ) {
+							return (bool) $result;
+						}
+						break;
+
 				}
 
 				return false;
@@ -382,6 +355,7 @@ if ( ! function_exists( 'contentgate_apply_content_restriction' ) ) {
 			if ( 'message' === $action['type'] ) {
 				if ( ! empty( $action['message'] ) ) {
 					$message = urldecode( $action['message'] );
+					$message = contentgate_parse_smart_tags( $message );
 				} else {
 					$default =
 					contentgate_default_global_restriction_message();
@@ -447,7 +421,16 @@ if ( ! function_exists( 'contentgate_apply_content_restriction' ) ) {
 				);
 				$styled_content = ob_get_clean();
 
-				$target_post->post_content = $styled_content;
+				add_filter(
+					'the_content',
+					function ( $content ) use ( $styled_content, $target_post ) {
+						if ( isset( $target_post->ID ) && get_the_ID() === $target_post->ID ) {
+							return $styled_content;
+						}
+						return $content;
+					},
+					99
+				);
 
 				return true;
 			} elseif ( 'redirect' === $action['type'] ) {
@@ -520,5 +503,34 @@ if ( ! function_exists( 'contentgate_default_global_restriction_message' ) ) {
 				<p>' . __( 'This content is restricted.', 'contentgate' ) . '</p>
 				<p>' . __( 'Please log in to continue.', 'contentgate' ) . '</p>
 				<div class="contentgate-actions-btn">{{log_in}}</div>';
+	}
+}
+
+if ( ! function_exists( 'contentgate_get_all_capabilities' ) ) {
+	/**
+	 * Get a list containing all available capabilities.
+	 *
+	 */
+	function contentgate_get_all_capabilities() {
+		global $wp_roles;
+
+		$wp_capabilities = array();
+
+		foreach ( $wp_roles->roles as $role ) {
+			$role_cap_slugs    = array_keys( $role['capabilities'] );
+			$role_capabilities = array_combine( $role_cap_slugs, $role_cap_slugs );
+			$wp_capabilities   = array_merge( $wp_capabilities, $role_capabilities );
+		}
+
+		return apply_filters( 'contentgate_capabilities_list', $wp_capabilities );
+	}
+
+}
+if ( ! function_exists( 'contentgate_get_smart_tags' ) ) {
+	function contentgate_get_smart_tags() {
+		return array(
+			'{{sign_up}}' => __( 'Sign Up', 'contentgate' ),
+			'{{log_in}}'  => __( 'Log In', 'contentgate' ),
+		);
 	}
 }

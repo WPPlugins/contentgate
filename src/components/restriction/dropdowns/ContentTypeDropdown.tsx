@@ -3,6 +3,7 @@ import DropdownMenu from "./DropdownMenu";
 import { ConditionOption, ContentTarget } from "../../../types";
 import { getContentGateData, isProAccess } from "../../../utils/localized-data";
 import { __ } from "@wordpress/i18n";
+import { getLockedProContentTypeOptions } from "../../../utils/locked-pro-options";
 
 type Props = {
 	trigger: React.ReactNode;
@@ -27,11 +28,11 @@ const ContentTypeDropdown = ({
 			? [
 					{
 						value: "post_types",
-						label: __("Post Type", "user-registration"),
+						label: __("Post Type", "contentgate"),
 					},
 					{
 						value: "taxonomy",
-						label: __("Taxonomy", "user-registration"),
+						label: __("Taxonomy", "contentgate"),
 					},
 				]
 			: []),
@@ -60,6 +61,9 @@ const ContentTypeDropdown = ({
 			disabled: isContentTypeExists(option.value),
 		}),
 	);
+
+	// Free lists Pro's content types as locked; the dropdown boxes them under "More in Pro".
+	options.push(...getLockedProContentTypeOptions());
 
 	return (
 		<DropdownMenu

@@ -34,33 +34,27 @@ export const getConditionOptions = (
 			? [
 					{
 						value: "user_registered_date",
-						label: __("User Registered Date", "user-registration"),
+						label: __("User Registered Date", "contentgate"),
 						type: "date",
 					},
 					{
 						value: "access_period",
-						label: __(
-							"Period after Registration",
-							"user-registration",
-						),
+						label: __("Registration Period", "contentgate"),
 						type: "period",
 					},
 					{
 						value: "email_domain",
-						label: __("Email Domain", "user-registration"),
+						label: __("Email Domain", "contentgate"),
 						type: "text",
 					},
 					{
 						value: "post_count",
-						label: __(
-							"Minimum Public Posts Count",
-							"user-registration",
-						),
+						label: __("Min. Public Posts", "contentgate"),
 						type: "number",
 					},
 					{
 						value: "capabilities",
-						label: __("Capabilities", "user-registration"),
+						label: __("Capabilities", "contentgate"),
 						type: "multiselect",
 					},
 				]

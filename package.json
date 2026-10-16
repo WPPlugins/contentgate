@@ -1,19 +1,22 @@
 {
   "name": "contentgate",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "",
   "main": "index.js",
   "scripts": {
     "start": "wp-scripts start --node-env=development --mode=development --hot",
     "build": "wp-scripts build --node-env=production --mode=production",
     "release": "gulp release",
-    "makepot": "wp i18n make-pot ./ languages/contentgate.pot --exclude=node_modules,vendor"
+    "makepot": "wp i18n make-pot ./ languages/contentgate.pot --exclude=node_modules,vendor",
+    "qa:prepare": "pnpm install --frozen-lockfile && pnpm build",
+    "test:e2e": "playwright test"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "packageManager": "pnpm@10.7.0",
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@tailwindcss/postcss": "^4.1.18",
     "@types/node": "^25.1.0",
     "@types/react": "^18.3.0",

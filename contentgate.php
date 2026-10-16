@@ -3,7 +3,7 @@
  * Plugin Name:       ContentGate – Content Restriction & Access Control by Login Status & User Role
  * Plugin URI:        https://contentgate.net/
  * Description:       Restrict content access on your WordPress site based on user roles or login status. Protect posts, pages, or even your entire site with ease.
- * Version:           1.0.2
+ * Version:           1.0.3
  * Requires at least: 5.5
  * Tested up to:      6.9
  * Requires PHP:      7.4
@@ -13,6 +13,8 @@
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain:       contentgate
  * Domain Path:       /languages
+ * WordPress Available: yes
+ * Requires License: no
  *
  * @package         ContentGate
  */
@@ -20,7 +22,13 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
-define( 'CONTENTGATE_VERSION', '1.0.2' );
+
+// Pro bundles the free code base, so stand down when it is already loaded.
+if ( defined( 'CONTENTGATE_PRO_ACTIVE' ) ) {
+	return;
+}
+
+define( 'CONTENTGATE_VERSION', '1.0.3' );
 define( 'CONTENTGATE_PLUGIN_FILE', __FILE__ );
 define( 'CONTENTGATE_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CONTENTGATE_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -28,6 +36,11 @@ define( 'CONTENTGATE_ASSETS_URL', CONTENTGATE_PLUGIN_URL . 'assets/' );
 define( 'CONTENTGATE_ASSETS_PATH', CONTENTGATE_PLUGIN_PATH . 'assets/' );
 define( 'CONTENTGATE_ABSPATH', __DIR__ . '/' );
 define( 'CONTENTGATE_PRO_ACTIVE', false );
+
+// Composer autoloader, which loads the ThemeGrill SDK. Release builds ship it; the plugin works without it.
+if ( file_exists( CONTENTGATE_ABSPATH . 'vendor/autoload.php' ) ) {
+	require_once CONTENTGATE_ABSPATH . 'vendor/autoload.php';
+}
 
 if ( ! class_exists( 'ContentGate' ) ) {
 	/**
@@ -65,6 +78,7 @@ if ( ! class_exists( 'ContentGate' ) ) {
 			require_once CONTENTGATE_ABSPATH . 'includes/functions.php';
 			require_once CONTENTGATE_ABSPATH . 'includes/class-contentgate-post-types.php';
 			require_once CONTENTGATE_ABSPATH . 'includes/RestApi/class-contentgate-rest-api.php';
+			require_once CONTENTGATE_ABSPATH . 'includes/class-contentgate-sdk.php';
 
 			// Admin only
 			if ( $this->is_request( 'admin' ) ) {
@@ -81,6 +95,7 @@ if ( ! class_exists( 'ContentGate' ) ) {
 
 			new \ContentGate_Post_Types();
 			new \ContentGate_REST_API();
+			new \ContentGate_SDK();
 
 			if ( $this->is_request( 'admin' ) ) {
 				new \ContentGate_Admin();
