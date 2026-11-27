@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'themegrill/contentgate',
-        'pretty_version' => 'dev-main',
-        'version' => 'dev-main',
-        'reference' => 'fa381b629c396aa53f718e92e984bc26094e5db5',
+        'pretty_version' => '1.0.4',
+        'version' => '1.0.4.0',
+        'reference' => 'd3a996c8d56080d8ddcaaeda5b0e206016bf105a',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,9 +11,9 @@
     ),
     'versions' => array(
         'themegrill/contentgate' => array(
-            'pretty_version' => 'dev-main',
-            'version' => 'dev-main',
-            'reference' => 'fa381b629c396aa53f718e92e984bc26094e5db5',
+            'pretty_version' => '1.0.4',
+            'version' => '1.0.4.0',
+            'reference' => 'd3a996c8d56080d8ddcaaeda5b0e206016bf105a',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
@@ -22,7 +22,7 @@
         'themegrill/themegrill-sdk' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '2787bc7bcd0c5d6bf470c986682fd74b390d34c3',
+            'reference' => '31d32cd3b64d69e94cc27119ea4cbafcc6e3a4b3',
             'type' => 'library',
             'install_path' => __DIR__ . '/../themegrill/themegrill-sdk',
             'aliases' => array(

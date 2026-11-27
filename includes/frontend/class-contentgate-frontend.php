@@ -15,6 +15,258 @@ class ContentGate_Frontend {
 		add_filter( 'template_include', array( $this, 'include_run_content_restrictions' ), PHP_INT_MAX );
 		add_filter( 'template_include', array( $this, 'restrict_whole_site' ), PHP_INT_MAX );
 		add_filter( 'template_include', array( $this, 'restrict_blog_page' ), PHP_INT_MAX );
+		add_action( 'rest_api_init', array( $this, 'register_rest_post_filters' ) );
+		add_filter( 'rest_prepare_comment', array( $this, 'restrict_rest_comment' ), 10, 2 );
+		add_filter( 'comment_text_rss', array( $this, 'restrict_feed_comment_text' ) );
+		add_filter( 'comment_text', array( $this, 'restrict_feed_comment_text' ) );
+		add_filter( 'woocommerce_is_purchasable', array( $this, 'restrict_product_purchase' ), 10, 2 );
+		add_filter( 'woocommerce_variation_is_purchasable', array( $this, 'restrict_product_purchase' ), 10, 2 );
+		add_filter( 'woocommerce_product_get_description', array( $this, 'restrict_product_text' ), 10, 2 );
+		add_filter( 'woocommerce_product_get_short_description', array( $this, 'restrict_product_text' ), 10, 2 );
+		add_filter( 'woocommerce_product_variation_get_description', array( $this, 'restrict_product_text' ), 10, 2 );
+		add_filter( 'the_excerpt_rss', array( $this, 'restrict_feed_excerpt' ) );
+	}
+
+	/**
+	 * Whether each checked post is restricted for the current visitor, keyed by post ID.
+	 *
+	 * @var bool[]
+	 */
+	private $restricted_posts = array();
+
+	/**
+	 * Enabled access rules for the current visitor, loaded on first use.
+	 *
+	 * @var array|null
+	 */
+	private $restriction_rules = null;
+
+	/**
+	 * Whether a post is restricted for the current visitor; people who can edit it always see it.
+	 *
+	 * @param WP_Post|null $post Post to check.
+	 * @return bool
+	 */
+	private function is_restricted_for_visitor( $post ) {
+		if ( ! $post instanceof WP_Post || current_user_can( 'edit_post', $post->ID ) ) {
+			return false;
+		}
+
+		if ( ! isset( $this->restricted_posts[ $post->ID ] ) ) {
+			// Per-post settings replace the rules for that post, as in run_content_restrictions().
+			$restricted = $this->get_post_settings_restriction( $post->ID );
+
+			$this->restricted_posts[ $post->ID ] = null !== $restricted ? $restricted : $this->is_restricted_by_rules( $post );
+		}
+
+		return $this->restricted_posts[ $post->ID ];
+	}
+
+	/**
+	 * Whether a post's per-post settings restrict it for the current visitor, the way basic_restrictions() applies them.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return bool|null Null when the post has no per-post settings.
+	 */
+	private function get_post_settings_restriction( $post_id ) {
+		if ( ! get_post_meta( $post_id, 'contentgate_meta_override_global_settings', true ) ) {
+			return null;
+		}
+
+		switch ( (string) get_post_meta( $post_id, 'contentgate_allow_to', true ) ) {
+			case '0':
+				return ! is_user_logged_in();
+			case '1':
+				$allowed_roles = get_post_meta( $post_id, 'contentgate_meta_roles', true );
+				$user_roles    = wp_get_current_user()->roles;
+				$current_role  = is_user_logged_in() && ! empty( $user_roles ) ? $user_roles[0] : '';
+
+				return ! empty( $allowed_roles ) && ! ( is_array( $allowed_roles ) && in_array( $current_role, $allowed_roles, true ) );
+			case '2':
+				return is_user_logged_in();
+			case '3':
+				return true;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Whether the access rules restrict a post for the current visitor.
+	 *
+	 * Whole-site rules are checked first, then the rules that target the post, the same way the front end renders them.
+	 *
+	 * @param WP_Post $target_post Post to check.
+	 * @return bool
+	 */
+	private function is_restricted_by_rules( $target_post ) {
+		if ( null === $this->restriction_rules ) {
+			$this->restriction_rules = array();
+
+			foreach ( $this->get_all_access_rules() as $access_rule_post ) {
+				$access_rule = json_decode( $access_rule_post->post_content, true );
+
+				if ( empty( $access_rule['logic_map']['conditions'] ) || empty( $access_rule['target_contents'] ) || empty( $access_rule['actions'] ) ) {
+					continue;
+				}
+
+				if ( contentgate_is_access_rule_enabled( $access_rule ) && contentgate_is_action_specified( $access_rule ) ) {
+					$this->restriction_rules[] = $access_rule;
+				}
+			}
+		}
+
+		foreach ( array( 'whole_site', 'target' ) as $scope ) {
+			$access_granted = false;
+			$restricted     = false;
+
+			foreach ( $this->restriction_rules as $access_rule ) {
+				if ( 'whole_site' === $scope ) {
+					if ( ! in_array( 'whole_site', wp_list_pluck( $access_rule['target_contents'], 'type' ), true ) ) {
+						continue;
+					}
+				} elseif ( true !== contentgate_is_target_post( $access_rule['target_contents'], $target_post ) ) {
+					continue;
+				}
+
+				$should_allow_access = contentgate_is_allow_access( $access_rule['logic_map'], $target_post );
+				$access_control      = empty( $access_rule['actions'][0]['access_control'] ) ? 'access' : $access_rule['actions'][0]['access_control'];
+
+				if ( ( true === $should_allow_access && 'access' === $access_control ) || ( false === $should_allow_access && 'restrict' === $access_control ) ) {
+					$access_granted = true;
+				} elseif ( ( true === $should_allow_access && 'restrict' === $access_control ) || ( false === $should_allow_access && 'access' === $access_control ) ) {
+					$restricted = true;
+				}
+			}
+
+			// A whole-site restriction wins even when another rule grants access.
+			if ( $restricted && ( 'whole_site' === $scope || ! $access_granted ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Filter the core REST API responses of every public post type.
+	 */
+	public function register_rest_post_filters() {
+		$post_types = get_post_types(
+			array(
+				'show_in_rest' => true,
+				'public'       => true,
+			)
+		);
+
+		foreach ( $post_types as $post_type ) {
+			add_filter( "rest_prepare_{$post_type}", array( $this, 'restrict_rest_post' ), 10, 2 );
+		}
+	}
+
+	/**
+	 * Replace a restricted post's content and excerpt in a REST response.
+	 *
+	 * @param WP_REST_Response $response REST response.
+	 * @param WP_Post          $post     Post being returned.
+	 * @return WP_REST_Response
+	 */
+	public function restrict_rest_post( $response, $post ) {
+		if ( ! $this->is_restricted_for_visitor( $post ) ) {
+			return $response;
+		}
+
+		$data = $response->get_data();
+		if ( isset( $data['content'] ) && is_array( $data['content'] ) ) {
+			$data['content']['rendered'] = $this->message();
+		}
+		if ( isset( $data['excerpt'] ) && is_array( $data['excerpt'] ) ) {
+			$data['excerpt']['rendered'] = '';
+		}
+		$response->set_data( $data );
+
+		return $response;
+	}
+
+	/**
+	 * Hide the text of a comment on a restricted post in a REST response.
+	 *
+	 * @param WP_REST_Response $response REST response.
+	 * @param WP_Comment       $comment  Comment being returned.
+	 * @return WP_REST_Response
+	 */
+	public function restrict_rest_comment( $response, $comment ) {
+		if ( ! $this->is_restricted_for_visitor( get_post( $comment->comment_post_ID ) ) ) {
+			return $response;
+		}
+
+		$data = $response->get_data();
+		if ( isset( $data['content'] ) && is_array( $data['content'] ) ) {
+			$data['content']['rendered'] = '';
+		}
+		$response->set_data( $data );
+
+		return $response;
+	}
+
+	/**
+	 * Hide the text of a comment on a restricted post in comment feeds.
+	 *
+	 * @param string $comment_text Comment text.
+	 * @return string
+	 */
+	public function restrict_feed_comment_text( $comment_text ) {
+		if ( ! is_comment_feed() ) {
+			return $comment_text;
+		}
+
+		$comment = get_comment();
+
+		return ( $comment && $this->is_restricted_for_visitor( get_post( $comment->comment_post_ID ) ) ) ? '' : $comment_text;
+	}
+
+	/**
+	 * Stop a restricted product from being added to the cart or bought.
+	 *
+	 * @param bool       $purchasable Whether the product can be bought.
+	 * @param WC_Product $product     Product or variation.
+	 * @return bool
+	 */
+	public function restrict_product_purchase( $purchasable, $product ) {
+		if ( ! $purchasable || ! is_object( $product ) ) {
+			return $purchasable;
+		}
+
+		$product_id = $product->get_parent_id() ? $product->get_parent_id() : $product->get_id();
+
+		return ! $this->is_restricted_for_visitor( get_post( $product_id ) );
+	}
+
+	/**
+	 * Hide a restricted product's description and short description, e.g. in the Store API and structured data.
+	 *
+	 * @param string     $text    Description or short description.
+	 * @param WC_Product $product Product or variation.
+	 * @return string
+	 */
+	public function restrict_product_text( $text, $product ) {
+		if ( '' === $text || ! is_object( $product ) ) {
+			return $text;
+		}
+
+		$product_id = $product->get_parent_id() ? $product->get_parent_id() : $product->get_id();
+
+		return $this->is_restricted_for_visitor( get_post( $product_id ) ) ? '' : $text;
+	}
+
+	/**
+	 * Hide a restricted post's excerpt in feeds.
+	 *
+	 * @param string $excerpt Feed excerpt.
+	 * @return string
+	 */
+	public function restrict_feed_excerpt( $excerpt ) {
+		return $this->is_restricted_for_visitor( get_post() ) ? '' : $excerpt;
 	}
 
 	public function contentgate_enqueue_styles() {
@@ -662,6 +914,13 @@ class ContentGate_Frontend {
 			exit;
 		}
 
+		// On the shop and other archives, the global post is the first item listed, not the page itself.
+		if ( function_exists( 'is_shop' ) && is_shop() ) {
+			$post_id = wc_get_page_id( 'shop' );
+		} elseif ( ! is_singular() ) {
+			$post_id = 0;
+		}
+
 		$contentgate_meta_override_global_settings = get_post_meta( $post_id, 'contentgate_meta_override_global_settings', true );
 
 		if ( $contentgate_meta_override_global_settings ) {
@@ -876,6 +1135,16 @@ class ContentGate_Frontend {
 			$post             = $posts[ $i ];
 			$access_granted   = false;
 			$restriction_rule = null;
+
+			// A post with its own settings ignores the rules, so listings must apply those settings per post.
+			$own_restriction = $this->get_post_settings_restriction( $post->ID );
+			if ( null !== $own_restriction ) {
+				if ( $own_restriction ) {
+					$post->post_content = $this->message();
+					$post->post_excerpt = '';
+				}
+				continue;
+			}
 
 			foreach ( $access_rule_posts as $access_rule_post ) {
 				$access_rule = json_decode( $access_rule_post->post_content, true );

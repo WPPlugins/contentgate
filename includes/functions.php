@@ -354,7 +354,7 @@ if ( ! function_exists( 'contentgate_apply_content_restriction' ) ) {
 		if ( isset( $target_post->ID ) && $target_post->ID && ! empty( $action['type'] ) ) {
 			if ( 'message' === $action['type'] ) {
 				if ( ! empty( $action['message'] ) ) {
-					$message = urldecode( $action['message'] );
+					$message = $action['message'];
 					$message = contentgate_parse_smart_tags( $message );
 				} else {
 					$default =

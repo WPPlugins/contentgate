@@ -4,7 +4,7 @@ Tags: content restriction, access control
 Requires at least: 5.5
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -188,6 +188,11 @@ This service is provided by Formbricks:
 - Privacy Policy: https://formbricks.com/privacy
 
 == Changelog ==
+
+= 1.0.4 - 27-11-2026 =
+* Fix - Restricted content is no longer readable through the REST API, the Store API, feeds or the cart.
+* Fix - Restriction messages no longer lose "+" signs or change "%25" to "%".
+* Fix - Restricted posts no longer show their content in search results and other listings when the first result uses the old per-post setting.
 
 = 1.0.3 - 16-10-2026 =
 * Feature - Pro features are now shown in the rule editor and settings, locked, with an Upgrade to Pro link.
